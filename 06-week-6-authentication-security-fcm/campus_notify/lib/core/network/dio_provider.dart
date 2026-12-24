@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../security/network_security.dart';
+
 final dioProvider = Provider<Dio>(
-  (ref) => Dio(BaseOptions(baseUrl: 'https://example-campus-api.test')),
+  (ref) => buildPinnedDio(baseUrl: defaultApiBaseUrl),
 );

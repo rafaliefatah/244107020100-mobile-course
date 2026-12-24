@@ -2,7 +2,9 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class TokenLocalDataSource {
   TokenLocalDataSource({FlutterSecureStorage? storage})
-    : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? const FlutterSecureStorage(aOptions: _androidOpts);
+
+  static const _androidOpts = AndroidOptions();
 
   final FlutterSecureStorage _storage;
   static const _accessKey = 'access_token';
@@ -17,5 +19,10 @@ class TokenLocalDataSource {
 
   Future<String?> readRefresh() => _storage.read(key: _refreshKey);
 
-  Future<void> clear() => _storage.deleteAll();
+  /// Hanya menghapus kunci sesi agar entri sensitif lain (mis. API key AI)
+  /// tidak ikut terhapus saat logout.
+  Future<void> clear() async {
+    await _storage.delete(key: _accessKey);
+    await _storage.delete(key: _refreshKey);
+  }
 }

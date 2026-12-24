@@ -1,0 +1,22 @@
+# Risk Register — `campus_notify` (Minggu 15)
+
+Status risiko sisa setelah penerapan *hardening* lokal pada `06-week-6-authentication-security-fcm/campus_notify` (versi `1.1.0+3`).
+
+| ID | Risiko | Kategori OWASP | Likelihood | Impact | Severity Awal | Mitigasi Diterapkan | Status | Risiko Sisa & Justifikasi / Rencana |
+|---|---|---|---|---|---|---|---|---|
+| R1 | Token & data lokal ikut ter-backup atau terbaca via cleartext config | M8, M9 | Sedang | Tinggi | **Tinggi** | `android:allowBackup="false"`, `android:usesCleartextTraffic="false"`, `network_security_config.xml` | **Diperbaiki** | Rendah. Tetap tidak kebal terhadap penyerang dengan akses root penuh di runtime memori (diterima sebagai batas platform mobile). |
+| R2 | Logout menghapus `ai_api_key` karena `deleteAll()` | M9, M1 | Tinggi | Sedang | **Sedang** | `TokenLocalDataSource.clear()` diubah agar hanya menghapus `access_token` dan `refresh_token` | **Diperbaiki** | Rendah. Terverifikasi oleh unit test `security_hardening_test.dart`. |
+| R3 | Downgrade HTTP cleartext & ketiadaan dukungan pinning TLS | M5 | Sedang | Tinggi | **Tinggi** | `validateHttpsBaseUrl()` + `buildPinnedDio()` (`badCertificateCallback => false`, timeout eksplisit) | **Diperbaiki (kode siap)** | Sedang. Pinning CA belum diaktifkan dengan sertifikat nyata karena backend masih placeholder `https://example-campus-api.test`. Aktifkan saat domain & jadwal rotasi CA produksi tersedia. |
+| R4 | Prefix token FCM tampil di UI pada build release | M6, M8 | Tinggi | Sedang | **Sedang** | `_FcmTokenBanner` dibatasi dengan `if (kDebugMode)` | **Diperbaiki** | Rendah. Tidak tampil pada build profile/release; tetap perlu verifikasi visual pada perangkat fisik release. |
+| R5 | Kebocoran PII/token di log debug | M6, M1 | Sedang | Tinggi | **Tinggi** | `redactSensitiveData()` + `safeDebugLog()` (aktif hanya di `kDebugMode`) | **Diperbaiki** | Rendah–Sedang. Semua developer wajib memakai `safeDebugLog` untuk log baru dan menghindari `print()`. |
+| R6 | Keystore / `.env` / simbol obfuscation tidak sengaja ter-commit | M1, M8 | Sedang | Tinggi | **Tinggi** | Pola `*.jks`, `*.keystore`, `key.properties`, `.env`, `.env.*`, `/build/symbols/` ditambahkan ke `.gitignore` | **Diperbaiki** | Rendah. Disarankan menambahkan *secret scanning* (mis. Gitleaks) pada workflow GitHub Actions di iterasi berikutnya. |
+| R7 | Release APK/AAB ditandatangani kunci `debug` | M8, M7 | Tinggi | Tinggi | **Tinggi** | Dicatat sebagai blocker rilis di Minggu 14 & 15 | **Terbuka (Blocker Rilis)** | **Tinggi** — sengaja tidak dibuat keystore palsu. Wajib diganti keystore produksi via GitHub Actions Secrets sebelum distribusi eksternal. |
+| R8 | `applicationId` masih `com.example.campus_notify` | M8 | Tinggi | Sedang | **Sedang** | Dicatat sebagai blocker rilis | **Terbuka (Blocker Rilis)** | **Sedang** — mengubah ID memengaruhi `google-services.json`. Wajib difinalisasi sebelum rilis Play Store. |
+| R9 | Dependensi usang & warning KGP (`firebase_core`, `firebase_analytics`, `firebase_crashlytics`) | M2 | Sedang | Sedang | **Sedang** | Audit `flutter pub outdated` dijalankan (33 upgradable, 17 constrained major) | **Diterima sementara** | Sedang. Upgrade major FlutterFire (`firebase_core` 5.x, `crashlytics` 6.x, `analytics` 13.x) berisiko *breaking change* sehingga dijadwalkan pada sprint pemeliharaan terpisah disertai regresi penuh. |
+| R10 | Autentikasi masih mock & AI API key tersimpan di perangkat pengguna | M3, M1 | Tinggi | Tinggi | **Tinggi** | Ditandai eksplisit sebagai batas lingkup prototipe akademik | **Diterima (prototipe)** | Untuk aplikasi produksi nyata: wajib gunakan autentikasi server (JWT + rotasi refresh token + otorisasi IDOR di backend) dan backend proxy untuk API key Gemini. |
+| R11 | Belum ada uji dinamis perangkat Android (`adb shell run-as`, MobSF, pinning negatif) | M5, M9 | Sedang | Sedang | **Sedang** | Unit test negatif lokal lulus (41/41) | **Terbuka** | Di lingkungan ini tidak ada perangkat/emulator Android (`flutter devices`: Windows, Chrome, Edge). Uji dinamis harus dijalankan pemilik repo sebelum rilis produksi. |
+
+## Ringkasan Keputusan Penerimaan Risiko
+- Risiko **R7 (debug signing)** dan **R8 (applicationId placeholder)** **TIDAK diterima** untuk rilis publik — status tetap **HOLD**.
+- Risiko **R9 (upgrade major dependensi)** dan **R10 (mock auth / BYO key prototipe)** **diterima sementara dengan justifikasi jadwal & ruang lingkup mata kuliah**, dengan jalur migrasi yang terdokumentasi jelas.
+

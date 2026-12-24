@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -62,7 +63,9 @@ class AnnouncementListPage extends ConsumerWidget {
             itemCount: count + 4,
             itemBuilder: (context, index) {
               if (index == 0) {
-                return const RepaintBoundary(child: _FcmTokenBanner());
+                return kDebugMode
+                    ? const RepaintBoundary(child: _FcmTokenBanner())
+                    : const SizedBox.shrink();
               }
               if (index == 1) {
                 return const _SectionHeader('Daftar Pengumuman Terbaru:');
