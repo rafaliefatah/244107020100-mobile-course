@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/routes.dart';
 import '../../../../core/format.dart';
 import '../../../../core/notifications/fcm_token_provider.dart';
+import '../../../../core/telemetry/release_telemetry.dart';
 import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../notes/presentation/providers/note_providers.dart';
 import '../../domain/entities/announcement.dart';
@@ -20,6 +21,20 @@ class AnnouncementListPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Beranda'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.feedback_outlined),
+            tooltip: 'Kirim masukan beta',
+            onPressed: () async {
+              await ref
+                  .read(releaseTelemetryProvider)
+                  .logBetaFeedbackSent(screenName: 'home');
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Masukan beta dicatat.')),
+                );
+              }
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.auto_awesome),
             tooltip: 'Asisten Kampus AI',
