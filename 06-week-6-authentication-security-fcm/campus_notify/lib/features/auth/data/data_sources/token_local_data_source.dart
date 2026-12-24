@@ -8,10 +8,7 @@ class TokenLocalDataSource {
   static const _accessKey = 'access_token';
   static const _refreshKey = 'refresh_token';
 
-  Future<void> save({
-    required String access,
-    required String refresh,
-  }) async {
+  Future<void> save({required String access, required String refresh}) async {
     await _storage.write(key: _accessKey, value: access);
     await _storage.write(key: _refreshKey, value: refresh);
   }

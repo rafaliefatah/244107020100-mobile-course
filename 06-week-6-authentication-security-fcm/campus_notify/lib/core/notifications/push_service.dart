@@ -177,10 +177,7 @@ class PushService {
         title: message.notification?.title ?? 'Pengumuman',
         body: message.notification?.body ?? '',
         notificationDetails: notificationDetails,
-        payload: routeFromMessage(
-          message.data,
-          fallbackRoute: AppRoutes.home,
-        ),
+        payload: routeFromMessage(message.data, fallbackRoute: AppRoutes.home),
       );
     } catch (error, stackTrace) {
       _reportError('Menampilkan notifikasi lokal', error, stackTrace);
@@ -208,9 +205,7 @@ class PushService {
   }
 
   void _openMessageRoute(RemoteMessage message) {
-    _navigate(
-      routeFromMessage(message.data, fallbackRoute: AppRoutes.home),
-    );
+    _navigate(routeFromMessage(message.data, fallbackRoute: AppRoutes.home));
   }
 
   void _reportError(String context, Object error, StackTrace stackTrace) {

@@ -25,14 +25,15 @@ final announcementListProvider =
       );
     });
 final announcementDetailProvider =
-    FutureProvider.family<({Announcement? announcement, String? message}), String>(
-      (ref, id) async {
-        final result = await ref
-            .watch(announcementRepositoryProvider)
-            .getById(id);
-        return (
-          announcement: result.announcement,
-          message: result.failure?.message,
-        );
-      },
-    );
+    FutureProvider.family<
+      ({Announcement? announcement, String? message}),
+      String
+    >((ref, id) async {
+      final result = await ref
+          .watch(announcementRepositoryProvider)
+          .getById(id);
+      return (
+        announcement: result.announcement,
+        message: result.failure?.message,
+      );
+    });

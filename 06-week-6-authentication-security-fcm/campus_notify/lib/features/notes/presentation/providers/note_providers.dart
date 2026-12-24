@@ -12,7 +12,8 @@ final noteRepositoryProvider = Provider<NoteRepository>(
 final getNotesProvider = Provider<GetNotes>(
   (ref) => GetNotes(ref.watch(noteRepositoryProvider)),
 );
-final notesProvider =
-    FutureProvider<({List<Note> notes, Failure? failure})>((ref) {
-      return ref.watch(getNotesProvider).call();
-    });
+final notesProvider = FutureProvider<({List<Note> notes, Failure? failure})>((
+  ref,
+) {
+  return ref.watch(getNotesProvider).call();
+});

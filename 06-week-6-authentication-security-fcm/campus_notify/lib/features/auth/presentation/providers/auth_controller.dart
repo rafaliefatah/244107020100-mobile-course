@@ -37,10 +37,9 @@ class AuthController extends AsyncNotifier<bool> {
 
   Future<void> signIn(String email, String password) async {
     state = const AsyncLoading();
-    final result = await ref.read(signInProvider).call(
-      email: email,
-      password: password,
-    );
+    final result = await ref
+        .read(signInProvider)
+        .call(email: email, password: password);
     final failure = result.failure;
     final session = result.session;
     if (failure != null || session == null) {
@@ -52,10 +51,9 @@ class AuthController extends AsyncNotifier<bool> {
     }
 
     try {
-      await ref.read(tokenLocalDataSourceProvider).save(
-        access: session.access,
-        refresh: session.refresh,
-      );
+      await ref
+          .read(tokenLocalDataSourceProvider)
+          .save(access: session.access, refresh: session.refresh);
       state = const AsyncData(true);
     } catch (error, stackTrace) {
       final failure = failureFromException(error);

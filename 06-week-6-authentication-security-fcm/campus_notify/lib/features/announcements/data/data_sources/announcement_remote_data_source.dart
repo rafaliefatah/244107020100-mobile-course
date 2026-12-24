@@ -4,8 +4,7 @@ abstract interface class AnnouncementRemoteDataSource {
   Future<List<Announcement>> getAnnouncements();
 }
 
-class MockAnnouncementRemoteDataSource
-    implements AnnouncementRemoteDataSource {
+class MockAnnouncementRemoteDataSource implements AnnouncementRemoteDataSource {
   @override
   Future<List<Announcement>> getAnnouncements() async {
     return [

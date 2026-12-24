@@ -23,10 +23,7 @@ class AuthRepositoryImpl implements AuthRepository {
         failure: null,
       );
     } on AuthDataSourceException catch (error) {
-      return (
-        session: null,
-        failure: AuthenticationFailure(error.message),
-      );
+      return (session: null, failure: AuthenticationFailure(error.message));
     } catch (error) {
       return (session: null, failure: failureFromException(error));
     }

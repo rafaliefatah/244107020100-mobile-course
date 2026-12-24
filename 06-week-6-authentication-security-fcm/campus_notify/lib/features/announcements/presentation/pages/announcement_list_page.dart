@@ -77,34 +77,37 @@ class AnnouncementListPage extends ConsumerWidget {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              ref.watch(notesProvider).when(
-                data: (notesResult) {
-                  if (notesResult.failure case final failure?) {
-                    return ListTile(title: Text(failure.message));
-                  }
-                  if (notesResult.notes.isEmpty) {
-                    return const ListTile(title: Text('Belum ada catatan.'));
-                  }
-                  return Column(
-                    children: [
-                      for (final note in notesResult.notes)
-                        ListTile(
-                          title: Text(note.title),
-                          subtitle: Text(
-                            '${note.body.isEmpty ? '' : '${note.body}\n'}'
-                            'Diperbarui ${formatDate(note.updatedAt)}',
-                          ),
-                        ),
-                    ],
-                  );
-                },
-                error: (_, _) => const ListTile(
-                  title: Text('Catatan gagal dimuat. Silakan coba lagi.'),
-                ),
-                loading: () => const ListTile(
-                  title: Text('Memuat catatan...'),
-                ),
-              ),
+              ref
+                  .watch(notesProvider)
+                  .when(
+                    data: (notesResult) {
+                      if (notesResult.failure case final failure?) {
+                        return ListTile(title: Text(failure.message));
+                      }
+                      if (notesResult.notes.isEmpty) {
+                        return const ListTile(
+                          title: Text('Belum ada catatan.'),
+                        );
+                      }
+                      return Column(
+                        children: [
+                          for (final note in notesResult.notes)
+                            ListTile(
+                              title: Text(note.title),
+                              subtitle: Text(
+                                '${note.body.isEmpty ? '' : '${note.body}\n'}'
+                                'Diperbarui ${formatDate(note.updatedAt)}',
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                    error: (_, _) => const ListTile(
+                      title: Text('Catatan gagal dimuat. Silakan coba lagi.'),
+                    ),
+                    loading: () =>
+                        const ListTile(title: Text('Memuat catatan...')),
+                  ),
             ],
           );
         },

@@ -1,9 +1,5 @@
 class Note {
-  const Note({
-    required this.title,
-    required this.updatedAt,
-    this.body = '',
-  });
+  const Note({required this.title, required this.updatedAt, this.body = ''});
 
   final String title;
   final String body;

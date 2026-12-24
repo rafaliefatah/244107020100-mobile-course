@@ -24,22 +24,28 @@ final syncNotesUseCaseProvider = Provider<SyncNotes>(
   (ref) => SyncNotes(ref.watch(noteRepositoryProvider)),
 );
 
-final notesProvider = FutureProvider<List<Note>>((ref) async {
-  final result = await ref.watch(getNotesProvider).call();
-  if (result.failure case final failure?) {
-    throw Exception(failure.message);
-  }
-  return result.notes;
-}, retry: (_, _) {
-  return null;
-});
+final notesProvider = FutureProvider<List<Note>>(
+  (ref) async {
+    final result = await ref.watch(getNotesProvider).call();
+    if (result.failure case final failure?) {
+      throw Exception(failure.message);
+    }
+    return result.notes;
+  },
+  retry: (_, _) {
+    return null;
+  },
+);
 
-final syncNotesProvider = FutureProvider<int>((ref) async {
-  final result = await ref.watch(syncNotesUseCaseProvider).call();
-  if (result.failure case final failure?) {
-    throw Exception(failure.message);
-  }
-  return result.count;
-}, retry: (_, _) {
-  return null;
-});
+final syncNotesProvider = FutureProvider<int>(
+  (ref) async {
+    final result = await ref.watch(syncNotesUseCaseProvider).call();
+    if (result.failure case final failure?) {
+      throw Exception(failure.message);
+    }
+    return result.count;
+  },
+  retry: (_, _) {
+    return null;
+  },
+);

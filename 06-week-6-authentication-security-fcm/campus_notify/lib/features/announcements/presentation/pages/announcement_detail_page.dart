@@ -23,9 +23,7 @@ class AnnouncementDetailPage extends ConsumerWidget {
           final announcement = result.announcement;
           if (announcement == null) {
             return Center(
-              child: Text(
-                result.message ?? 'Pengumuman tidak ditemukan.',
-              ),
+              child: Text(result.message ?? 'Pengumuman tidak ditemukan.'),
             );
           }
           return Padding(

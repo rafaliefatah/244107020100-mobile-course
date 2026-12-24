@@ -21,19 +21,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: AppRoutes.login,
-        builder: (_, _) => const LoginPage(),
-      ),
+      GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginPage()),
       GoRoute(
         path: AppRoutes.home,
         builder: (_, _) => const AnnouncementListPage(),
       ),
       GoRoute(
         path: AppRoutes.announcement,
-        builder: (_, state) => AnnouncementDetailPage(
-          id: state.pathParameters['id'] ?? '',
-        ),
+        builder: (_, state) =>
+            AnnouncementDetailPage(id: state.pathParameters['id'] ?? ''),
       ),
     ],
   );

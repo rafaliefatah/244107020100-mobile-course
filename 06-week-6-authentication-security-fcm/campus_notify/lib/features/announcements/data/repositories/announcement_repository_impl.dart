@@ -11,7 +11,7 @@ class AnnouncementRepositoryImpl implements AnnouncementRepository {
 
   @override
   Future<({List<Announcement> announcements, Failure? failure})>
-      getAll() async {
+  getAll() async {
     try {
       return (
         announcements: await _remoteDataSource.getAnnouncements(),

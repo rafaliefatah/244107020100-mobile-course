@@ -7,10 +7,7 @@ class AuthDataSourceException implements Exception {
 }
 
 abstract interface class AuthRemoteDataSource {
-  Future<AuthSession> signIn({
-    required String email,
-    required String password,
-  });
+  Future<AuthSession> signIn({required String email, required String password});
 }
 
 class MockAuthRemoteDataSource implements AuthRemoteDataSource {
@@ -21,9 +18,7 @@ class MockAuthRemoteDataSource implements AuthRemoteDataSource {
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 500));
     if (!email.contains('@') || password.length < 6) {
-      throw const AuthDataSourceException(
-        'Email atau kata sandi tidak valid.',
-      );
+      throw const AuthDataSourceException('Email atau kata sandi tidak valid.');
     }
 
     return AuthSession(

@@ -11,6 +11,13 @@ class AddNote {
     required String title,
     String body = '',
   }) {
-    return _repository.addNote(title: title, body: body);
+    final trimmedTitle = title.trim();
+    if (trimmedTitle.isEmpty) {
+      return Future.value((
+        note: null,
+        failure: const LocalFailure('Judul catatan tidak boleh kosong.'),
+      ));
+    }
+    return _repository.addNote(title: trimmedTitle, body: body);
   }
 }

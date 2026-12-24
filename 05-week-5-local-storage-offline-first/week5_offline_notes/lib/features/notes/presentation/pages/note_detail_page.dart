@@ -4,20 +4,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/note.dart';
 import '../providers/notes_providers.dart';
 
-final noteDetailProvider = FutureProvider.family<Note?, int>((ref, id) async {
-  final result = await ref.watch(getNotesProvider).call();
-  if (result.failure case final failure?) {
-    throw Exception(failure.message);
-  }
-  for (final note in result.notes) {
-    if (note.id == id) {
-      return note;
+final noteDetailProvider = FutureProvider.family<Note?, int>(
+  (ref, id) async {
+    final result = await ref.watch(getNotesProvider).call();
+    if (result.failure case final failure?) {
+      throw Exception(failure.message);
     }
-  }
-  return null;
-}, retry: (_, _) {
-  return null;
-});
+    for (final note in result.notes) {
+      if (note.id == id) {
+        return note;
+      }
+    }
+    return null;
+  },
+  retry: (_, _) {
+    return null;
+  },
+);
 
 class NoteDetailPage extends ConsumerWidget {
   const NoteDetailPage({super.key, required this.noteId});

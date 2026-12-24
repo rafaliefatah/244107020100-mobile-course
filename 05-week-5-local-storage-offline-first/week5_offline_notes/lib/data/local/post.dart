@@ -3,11 +3,7 @@ class Post {
   final String title;
   final String body;
 
-  Post({
-    required this.id,
-    required this.title,
-    required this.body,
-  });
+  Post({required this.id, required this.title, required this.body});
 
   factory Post.fromMap(Map<String, dynamic> map) {
     return Post(
@@ -18,10 +14,6 @@ class Post {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'title': title,
-      'body': body,
-    };
+    return {'id': id, 'title': title, 'body': body};
   }
 }

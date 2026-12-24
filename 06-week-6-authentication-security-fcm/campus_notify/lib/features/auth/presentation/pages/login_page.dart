@@ -37,9 +37,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       final message = error is String
           ? error
           : 'Terjadi kesalahan. Silakan coba lagi.';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
