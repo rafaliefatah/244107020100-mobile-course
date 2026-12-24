@@ -5,19 +5,39 @@ import '../../domain/repositories/announcement_repository.dart';
 import '../data_sources/announcement_remote_data_source.dart';
 
 class AnnouncementRepositoryImpl implements AnnouncementRepository {
-  const AnnouncementRepositoryImpl(this._remoteDataSource);
+  AnnouncementRepositoryImpl(
+    this._remoteDataSource, {
+    this.cacheTtl = const Duration(seconds: 60),
+  });
 
   final AnnouncementRemoteDataSource _remoteDataSource;
+  final Duration cacheTtl;
+
+  List<Announcement>? _cache;
+  Map<String, Announcement> _index = const <String, Announcement>{};
+  DateTime? _cachedAt;
 
   @override
   Future<({List<Announcement> announcements, Failure? failure})>
   getAll() async {
+    final cache = _cache;
+    final cachedAt = _cachedAt;
+    if (cache != null &&
+        cachedAt != null &&
+        DateTime.now().difference(cachedAt) < cacheTtl) {
+      return (announcements: cache, failure: null);
+    }
+
     try {
-      return (
-        announcements: await _remoteDataSource.getAnnouncements(),
-        failure: null,
-      );
+      final fresh = await _remoteDataSource.getAnnouncements();
+      _cache = List<Announcement>.unmodifiable(fresh);
+      _index = {for (final item in fresh) item.id: item};
+      _cachedAt = DateTime.now();
+      return (announcements: _cache!, failure: null);
     } catch (error) {
+      if (cache != null) {
+        return (announcements: cache, failure: null);
+      }
       return (
         announcements: const <Announcement>[],
         failure: failureFromException(error),
@@ -33,15 +53,19 @@ class AnnouncementRepositoryImpl implements AnnouncementRepository {
     if (result.failure case final failure?) {
       return (announcement: null, failure: failure);
     }
-
-    for (final announcement in result.announcements) {
-      if (announcement.id == id) {
-        return (announcement: announcement, failure: null);
-      }
+    final announcement = _index[id];
+    if (announcement != null) {
+      return (announcement: announcement, failure: null);
     }
     return (
       announcement: null,
       failure: const LocalFailure('Pengumuman tidak ditemukan.'),
     );
+  }
+
+  void invalidateCache() {
+    _cache = null;
+    _index = const <String, Announcement>{};
+    _cachedAt = null;
   }
 }

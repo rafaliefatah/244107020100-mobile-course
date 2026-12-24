@@ -18,7 +18,7 @@ final announcementListProvider =
     FutureProvider<({List<Announcement> announcements, String? message})>((
       ref,
     ) async {
-      final result = await ref.watch(announcementRepositoryProvider).getAll();
+      final result = await ref.read(announcementRepositoryProvider).getAll();
       return (
         announcements: result.announcements,
         message: result.failure?.message,
@@ -29,9 +29,7 @@ final announcementDetailProvider =
       ({Announcement? announcement, String? message}),
       String
     >((ref, id) async {
-      final result = await ref
-          .watch(announcementRepositoryProvider)
-          .getById(id);
+      final result = await ref.read(announcementRepositoryProvider).getById(id);
       return (
         announcement: result.announcement,
         message: result.failure?.message,
