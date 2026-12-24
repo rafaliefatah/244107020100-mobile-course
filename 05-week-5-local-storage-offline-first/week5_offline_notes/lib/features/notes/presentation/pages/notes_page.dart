@@ -12,6 +12,7 @@ class NotesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notesAsync = ref.watch(notesProvider);
+    final query = ref.watch(searchQueryProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -53,26 +54,56 @@ class NotesPage extends ConsumerWidget {
           ),
         ],
       ),
-      body: notesAsync.when(
-        data: (notes) {
-          if (notes.isEmpty) {
-            return const Center(child: Text('Belum ada catatan.'));
-          }
-          return ListView.builder(
-            itemCount: notes.length,
-            itemBuilder: (context, index) {
-              final note = notes[index];
-              return NoteTile(
-                note: note,
-                onTap: note.id == null
-                    ? null
-                    : () => context.push('/note/${note.id}'),
-              );
-            },
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => Center(child: Text('Error: $error')),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: TextField(
+              decoration: const InputDecoration(
+                hintText: 'Cari judul catatan',
+                prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              onChanged: (value) =>
+                  ref.read(searchQueryProvider.notifier).setQuery(value),
+            ),
+          ),
+          Expanded(
+            child: notesAsync.when(
+              data: (notes) {
+                final visibleNotes = ref.read(searchNotesProvider)(
+                  notes,
+                  query,
+                );
+                if (visibleNotes.isEmpty) {
+                  return Center(
+                    child: Text(
+                      query.trim().isEmpty
+                          ? 'Belum ada catatan.'
+                          : 'Tidak ada catatan yang cocok.',
+                    ),
+                  );
+                }
+                return ListView.builder(
+                  itemCount: visibleNotes.length,
+                  itemBuilder: (context, index) {
+                    final note = visibleNotes[index];
+                    return NoteTile(
+                      note: note,
+                      onTap: note.id == null
+                          ? null
+                          : () => context.push('/note/${note.id}'),
+                    );
+                  },
+                );
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stackTrace) =>
+                  Center(child: Text('Error: $error')),
+            ),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
@@ -89,6 +120,7 @@ class NotesPage extends ConsumerWidget {
             }
             return;
           }
+          ref.read(searchQueryProvider.notifier).setQuery('');
           ref.invalidate(notesProvider);
         },
         child: const Icon(Icons.add),

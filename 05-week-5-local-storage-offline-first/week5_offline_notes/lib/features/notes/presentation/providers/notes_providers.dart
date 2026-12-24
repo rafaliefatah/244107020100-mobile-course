@@ -6,6 +6,7 @@ import '../../domain/entities/note.dart';
 import '../../domain/repositories/note_repository.dart';
 import '../../domain/usecases/add_note.dart';
 import '../../domain/usecases/get_notes.dart';
+import '../../domain/usecases/search_notes.dart';
 import '../../domain/usecases/sync_notes.dart';
 
 final noteRepositoryProvider = Provider<NoteRepository>(
@@ -23,6 +24,19 @@ final addNoteProvider = Provider<AddNote>(
 final syncNotesUseCaseProvider = Provider<SyncNotes>(
   (ref) => SyncNotes(ref.watch(noteRepositoryProvider)),
 );
+
+class SearchQueryNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void setQuery(String value) => state = value;
+}
+
+final searchQueryProvider = NotifierProvider<SearchQueryNotifier, String>(
+  SearchQueryNotifier.new,
+);
+
+final searchNotesProvider = Provider<SearchNotes>((ref) => const SearchNotes());
 
 final notesProvider = FutureProvider<List<Note>>(
   (ref) async {
