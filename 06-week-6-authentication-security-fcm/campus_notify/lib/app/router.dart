@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/ai_assistant/presentation/pages/ai_assistant_page.dart';
 import '../features/announcements/presentation/pages/announcement_detail_page.dart';
 import '../features/announcements/presentation/pages/announcement_list_page.dart';
 import '../features/auth/presentation/pages/login_page.dart';
@@ -30,6 +31,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.announcement,
         builder: (_, state) =>
             AnnouncementDetailPage(id: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: AppRoutes.aiAssistant,
+        builder: (_, _) => const AiAssistantPage(),
       ),
     ],
   );

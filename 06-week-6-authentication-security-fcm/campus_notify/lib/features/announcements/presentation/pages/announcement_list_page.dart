@@ -26,6 +26,11 @@ class AnnouncementListPage extends ConsumerWidget {
         title: const Text('Beranda'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.auto_awesome),
+            tooltip: 'Asisten Kampus AI',
+            onPressed: () => context.push(AppRoutes.aiAssistant),
+          ),
+          IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () =>
                 ref.read(authControllerProvider.notifier).signOut(),
